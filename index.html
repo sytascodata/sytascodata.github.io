@@ -88,8 +88,15 @@
       .hero{background:linear-gradient(120deg,#2b2f34 0%,var(--navy) 55%,#0b0d0f 100%);color:var(--on-navy);position:relative;overflow:hidden}
       .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,#565c63 0%,var(--silver) 50%,#565c63 100%)}
       .hero canvas.hero-particles{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-      .hero-inner{padding:62px 0 58px;position:relative;z-index:1}
+      /* Top/bottom only: a padding shorthand here would zero the
+         .wrap side padding and run the hero edge to edge on phones. */
+      .hero-inner{padding-top:62px;padding-bottom:58px;position:relative;z-index:1}
       .hero-grid{display:grid;grid-template-columns:1.06fr .94fr;gap:48px;align-items:stretch}
+      /* Without this, the eyebrow pill's unbreakable text forces the
+         single mobile column wider than the page padding, so the hero
+         (and the mark stage) ran edge to edge on phones. */
+      .hero-grid>*{min-width:0}
+      .hero-stats>*{min-width:0}
       .hero-eyebrow{display:inline-flex;align-items:center;gap:9px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:7px 14px 7px 8px;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#fff}
       .hero h1{color:#fff;font-size:clamp(38px,4.8vw,58px);font-weight:800;letter-spacing:-.028em;line-height:1.06;margin-top:22px}
       .hero h1 .hl-blue{color:var(--silver-bright)}
@@ -292,6 +299,15 @@
       .symbol-caption .equation{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;font-family:"Libre Franklin",sans-serif;font-weight:700;font-size:17px;color:#fff}
       .symbol-caption .equation strong{font-size:34px;font-weight:900;letter-spacing:.04em;color:var(--silver-bright);line-height:1}
       .symbol-caption p{margin-top:7px;font-size:13.5px;color:var(--on-navy-soft)}
+      .hint-touch{display:none}
+      @media (pointer:coarse){
+        .hint-touch{display:inline}
+        .hint-cursor{display:none}
+        .symbol-stage canvas{cursor:default}
+      }
+      @media (hover:none){
+        .svc:hover,.region:hover,.member:hover{transform:none}
+      }
       .mark-equation{background:linear-gradient(120deg,#2b2f34 0%,var(--navy) 55%,#0b0d0f 100%);color:var(--on-navy);border-radius:22px;padding:38px 40px;display:grid;grid-template-columns:1fr auto 1fr;gap:34px;align-items:center;box-shadow:var(--shadow);position:relative;overflow:hidden}
       .mark-equation::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#565c63 0%,var(--silver) 50%,#565c63 100%)}
       .mark-side-label{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--on-navy-soft);display:block;margin-bottom:12px}
@@ -337,16 +353,33 @@
         .brand-logo{height:25px}
         .brand .sub{display:none}
         .hero-inner{padding-top:42px}
+        .hero-eyebrow{font-size:11px;letter-spacing:.04em;max-width:100%}
         .svc-grid,.region-grid,.why-grid,.role-grid,.steps,.form-row,.client-stats,.team-grid,.mark-grid,.ai-grid,.ai-pr-grid{grid-template-columns:1fr}
         .ai-principles{padding:28px 24px}
         .ai-note{flex-direction:column;align-items:flex-start}
-        .symbol-stage{min-height:380px}
+        /* Taller stage on phones so the mark and its flip to AI stay
+           legible above the caption. The two-class selector is needed:
+           .hero-figure below would otherwise win on source order and
+           shrink the stage to 300px. */
+        .hero-figure.symbol-stage{min-height:440px}
+        .symbol-caption{padding:26px 16px 16px}
+        .symbol-caption .equation{gap:11px;font-size:16px}
+        .symbol-caption .equation .mark-ic{height:32px}
         .partner-grid{grid-template-columns:repeat(2,1fr)}
         .client-note{grid-template-columns:1fr}
         .partner{min-height:100px;padding:16px}
         .hero-figure{min-height:300px}
         .hero-badge{display:none}
         section.block{padding:60px 0}
+      }
+      @media (max-width:480px){
+        /* Give the mark the room: the stage label would wrap onto a
+           second row here, and the caption is tightened so neither
+           eats into the animation. */
+        .symbol-stage-top{justify-content:flex-end;padding:14px 16px}
+        .symbol-stage-top .st-label{display:none}
+        .symbol-caption{padding:20px 14px 14px}
+        .symbol-caption p{font-size:12.5px}
       }
     </style>
   </head>
@@ -477,7 +510,7 @@
               </div>
               <div class="symbol-caption">
                 <div class="equation"><span>Clients</span><img class="mark-ic" src="data:image/png;base64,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" alt="" aria-hidden="true" width="206" height="198" /><span>Sytasco</span></div>
-                <p>Clients, Customers, Partners, People and Teams come first, always. Move your cursor through the mark, and watch the sign flip.</p>
+                <p>Clients, Customers, Partners, People and Teams come first, always. <span class="hint-cursor">Move your cursor through the mark</span><span class="hint-touch">Tap the mark</span>, and watch the sign flip.</p>
                 <p class="brand-signature">Data. Integration. AI. People.</p>
               </div>
             </div>
@@ -1080,11 +1113,28 @@
         }
         function size() {
           var rect = hero.getBoundingClientRect();
+          var newW = Math.round(rect.width), newH = Math.round(rect.height);
+          // Mobile browsers fire resize when the URL bar hides or shows
+          // during scroll, even though the hero itself has not changed
+          // size. Ignore those: reseeding here made the whole field jump
+          // to new random spots mid-scroll.
+          if (particles.length && Math.abs(newW - W) < 2 && Math.abs(newH - H) < 2) return;
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
-          W = Math.round(rect.width); H = Math.round(rect.height);
+          var prevW = W, prevH = H;
+          W = newW; H = newH;
           canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          seed();
+          if (particles.length && prevW && prevH) {
+            // A real size change (rotation, window resize): carry the
+            // existing particles over, scaled to the new box, instead of
+            // scattering a fresh random field.
+            for (var i = 0; i < particles.length; i++) {
+              particles[i].hx *= W / prevW;
+              particles[i].hy *= H / prevH;
+            }
+          } else {
+            seed();
+          }
           if (reduceMotion) drawFrame(true);
         }
         function drawFrame(staticOnly) {
@@ -1178,11 +1228,14 @@
         if (!stage || !canvas || !canvas.getContext) return;
         var ctx = canvas.getContext('2d');
         var stateEl = document.getElementById('symbolState');
+        var topEl = stage.querySelector('.symbol-stage-top');
+        var captionEl = stage.querySelector('.symbol-caption');
         var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var shades = ['232,234,237', '201,206,212', '245,246,248', '154,161,168', '180,186,193'];
         var SW = 640, SH = 440;
         var W = 0, H = 0, originX = 0, originY = 0, shapeW = 0, shapeH = 0;
         var particles = [], pulses = [], raf = null, running = false, startTime = 0;
+        var jitter = 1.7;
         var mouse = { x: -9999, y: -9999, active: false };
         var lastState = '';
 
@@ -1249,7 +1302,13 @@
 
         function seed() {
           var area = W * H;
-          var count = Math.round(Math.max(650, Math.min(1500, area / 340)));
+          // Phones get fewer, slightly larger particles: the mark stays
+          // dense enough to read (including the flip to AI) without
+          // running a desktop-sized field on a small screen.
+          var small = W <= 560;
+          var count = small
+            ? Math.round(Math.max(340, Math.min(460, area / 360)))
+            : Math.round(Math.max(650, Math.min(1500, area / 340)));
           particles = [];
           for (var i = 0; i < count; i++) {
             var g = gePts[i % gePts.length];
@@ -1259,7 +1318,7 @@
               x: Math.random() * W, y: Math.random() * H,
               vx: 0, vy: 0,
               phase: Math.random() * Math.PI * 2,
-              r: 0.9 + Math.random() * 1.5,
+              r: small ? 1.15 + Math.random() * 1.55 : 0.9 + Math.random() * 1.5,
               shade: shades[i % shades.length],
               alpha: 0.55 + Math.random() * 0.45,
               glow: i % 9 === 0
@@ -1268,17 +1327,52 @@
         }
         function size() {
           var rect = stage.getBoundingClientRect();
+          var newW = Math.max(280, Math.round(rect.width));
+          var newH = Math.max(320, Math.round(rect.height));
+          // Mobile browsers fire resize when the URL bar hides or shows
+          // during scroll, even though the stage itself has not changed
+          // size. Ignore those: reseeding here scattered the mark and
+          // made it reassemble from random points while scrolling.
+          if (particles.length && Math.abs(newW - W) < 2 && Math.abs(newH - H) < 2) return;
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
-          W = Math.max(280, Math.round(rect.width));
-          H = Math.max(320, Math.round(rect.height));
+          var prevW = W, prevH = H;
+          W = newW; H = newH;
           canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          var availW = W * 0.86, availH = H - 150;
+          var availW, availH, topReserve;
+          if (W <= 560) {
+            // Phone width: let the mark use nearly the full stage width,
+            // and fit it between the label row and the caption as they
+            // actually render (both can wrap taller on narrow screens),
+            // so neither covers the mark or the AI it flips into.
+            topReserve = (topEl ? topEl.offsetHeight : 52) + 4;
+            var captionH = captionEl ? captionEl.offsetHeight : 132;
+            availW = W - 14;
+            availH = Math.max(150, H - topReserve - captionH - 6);
+            jitter = 1.1;
+          } else {
+            topReserve = 52;
+            availW = W * 0.86;
+            availH = H - 150;
+            jitter = 1.7;
+          }
           var scale = Math.min(availW / SW, availH / SH);
           shapeW = SW * scale; shapeH = SH * scale;
           originX = (W - shapeW) / 2;
-          originY = 52 + (availH - shapeH) / 2;
-          seed();
+          originY = topReserve + (availH - shapeH) / 2;
+          if (particles.length && prevW && prevH) {
+            // A real size change (rotation, window resize): carry the
+            // particles over, scaled to the new box. Their targets are
+            // recomputed from the new geometry each frame, so the mark
+            // glides to its new size instead of dissolving.
+            for (var i = 0; i < particles.length; i++) {
+              particles[i].x *= W / prevW;
+              particles[i].y *= H / prevH;
+            }
+            pulses = [];
+          } else {
+            seed();
+          }
           if (reduceMotion) drawStatic();
         }
         function morphAt(now) {
@@ -1308,6 +1402,8 @@
           if (stateEl && label !== lastState) { stateEl.textContent = label; lastState = label; }
           var cx = W / 2, cy = originY + shapeH / 2;
           var breathe = 1 + 0.02 * Math.sin(now * 0.0011);
+          var th = m * Math.PI / 2;
+          var cosT = Math.cos(th), sinT = Math.sin(th);
           ctx.clearRect(0, 0, W, H);
           var i, p;
           // Expanding click pulses
@@ -1328,8 +1424,6 @@
             // underline is drawn at the chevron's full ink length on the
             // same centre, the A and the I come out at exactly the same
             // height, on the same top and baseline.
-            var th = m * Math.PI / 2;
-            var cosT = Math.cos(th), sinT = Math.sin(th);
             var coreX = p.cx * SW, coreY = p.cy * SH;
             var odx = coreX - 310.5, ody = coreY - 217;
             var rotX = 310.5 + odx * cosT + ody * sinT;
@@ -1337,8 +1431,8 @@
             var markX = p.gx * SW, markY = p.gy * SH;
             var shapeX = markX + (rotX - markX) * m;
             var shapeY = markY + (rotY - markY) * m;
-            var hx = cx + (originX + (shapeX / SW) * shapeW - cx) * breathe + Math.sin(p.phase + now * 0.0021) * 1.7;
-            var hy = cy + (originY + (shapeY / SH) * shapeH - cy) * breathe + Math.cos(p.phase * 1.4 + now * 0.0017) * 1.7;
+            var hx = cx + (originX + (shapeX / SW) * shapeW - cx) * breathe + Math.sin(p.phase + now * 0.0021) * jitter;
+            var hy = cy + (originY + (shapeY / SH) * shapeH - cy) * breathe + Math.cos(p.phase * 1.4 + now * 0.0017) * jitter;
             var ax = (hx - p.x) * 0.05, ay = (hy - p.y) * 0.05;
             if (mouse.active) {
               var dx = p.x - mouse.x, dy = p.y - mouse.y;
@@ -1388,16 +1482,38 @@
           document.addEventListener('visibilitychange', function () {
             if (document.hidden) stop(); else start();
           });
+          // Hover scatter is a mouse behaviour. A finger dragging across
+          // the mark is almost always scrolling the page, so touch moves
+          // never scatter it; on touch, only a tap bursts the mark.
           stage.addEventListener('pointermove', function (e) {
+            if (e.pointerType === 'touch') return;
             var rect = canvas.getBoundingClientRect();
             mouse.x = e.clientX - rect.left; mouse.y = e.clientY - rect.top; mouse.active = true;
           });
           stage.addEventListener('pointerleave', function () { mouse.active = false; mouse.x = -9999; mouse.y = -9999; });
-          stage.addEventListener('pointerdown', function (e) {
+          function burst(clientX, clientY) {
             var rect = canvas.getBoundingClientRect();
-            pulses.push({ x: e.clientX - rect.left, y: e.clientY - rect.top, r: 8 });
+            pulses.push({ x: clientX - rect.left, y: clientY - rect.top, r: 8 });
             if (pulses.length > 4) pulses.shift();
+          }
+          var tapStart = null;
+          stage.addEventListener('pointerdown', function (e) {
+            if (e.pointerType === 'touch') {
+              tapStart = { x: e.clientX, y: e.clientY, t: Date.now() };
+            } else {
+              burst(e.clientX, e.clientY);
+            }
           });
+          stage.addEventListener('pointerup', function (e) {
+            if (e.pointerType !== 'touch' || !tapStart) return;
+            var moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
+            // A tap, not a scroll or drag: finger stayed put and lifted
+            // quickly. (A vertical scroll also fires pointercancel,
+            // which clears tapStart below.)
+            if (moved < 12 && Date.now() - tapStart.t < 400) burst(e.clientX, e.clientY);
+            tapStart = null;
+          });
+          stage.addEventListener('pointercancel', function () { tapStart = null; });
         }
         var resizeTimer = null;
         window.addEventListener('resize', function () {
